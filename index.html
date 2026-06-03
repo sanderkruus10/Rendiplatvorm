@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renditoodete haldus</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #efefeb;
+    --text: #1a1a1a;
+    --text2: #6b6b6b;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --green-bg: #EAF3DE;
+    --green-text: #3B6D11;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a27;
+      --bg3: #333330;
+      --text: #f0efe8;
+      --text2: #9a9a90;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+      --blue-bg: #0C447C;
+      --blue-text: #B5D4F4;
+      --green-bg: #27500A;
+      --green-text: #C0DD97;
+      --amber-bg: #633806;
+      --amber-text: #FAC775;
+    }
+  }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .topbar { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .topbar-title { font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .topbar-title i { font-size: 20px; color: var(--text2); }
+  .nav { display: flex; gap: 4px; }
+  .nav-btn { padding: 6px 14px; font-size: 14px; background: none; border: none; border-radius: var(--radius); cursor: pointer; color: var(--text2); font-weight: 500; }
+  .nav-btn.active { background: var(--bg3); color: var(--text); }
+  .nav-btn:hover:not(.active) { background: var(--bg2); }
+  .page { display: none; } .page.active { display: block; }
+  .container { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .section-title { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--text2); }
+  .field input, .field select, .field textarea {
+    font-size: 14px; border-radius: var(--radius); border: 0.5px solid var(--border2);
+    background: var(--bg); color: var(--text); padding: 8px 10px; outline: none;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--text2); }
+  .field textarea { resize: vertical; min-height: 64px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px 10px; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); border-bottom: 0.5px solid var(--border); background: var(--bg2); }
+  td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 26px; height: 26px; border: 0.5px solid var(--border2); background: var(--bg2); border-radius: var(--radius); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+  .qty-btn:hover { background: var(--bg3); }
+  .qty-val { min-width: 28px; text-align: center; font-weight: 500; }
+  .btn { padding: 9px 18px; font-size: 14px; border-radius: var(--radius); cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .btn-primary { background: var(--text); color: var(--bg); border: none; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: none; border: 0.5px solid var(--border2); color: var(--text); }
+  .btn-secondary:hover { background: var(--bg2); }
+  .btn-danger { background: none; border: 0.5px solid #E24B4A; color: #A32D2D; }
+  .btn-danger:hover { background: #FCEBEB; }
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1rem; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 10px; border-radius: var(--radius); font-weight: 500; }
+  .badge-open { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-closed { background: var(--green-bg); color: var(--green-text); }
+  .badge-partial { background: var(--amber-bg); color: var(--amber-text); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-open { background: #378ADD; } .dot-closed { background: #639922; } .dot-partial { background: #EF9F27; }
+  .alert { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 1rem; border: 0.5px solid; }
+  .alert-info { background: var(--blue-bg); color: var(--blue-text); border-color: #85B7EB; }
+  .alert-success { background: var(--green-bg); color: var(--green-text); border-color: #97C459; }
+  .doc-nr { font-family: monospace; font-size: 13px; color: var(--text2); }
+  .muu-input { font-size: 13px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); padding: 5px 8px; width: 100%; font-family: inherit; }
+  .no-items { text-align: center; padding: 2.5rem; color: var(--text2); font-size: 14px; }
+  .no-items i { font-size: 32px; display: block; margin-bottom: 8px; }
+  .chip { font-size: 12px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 3px 8px; display: inline-block; }
+  .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 20px; font-weight: 500; }
+  .page-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  /* Print styles */
+  @media print {
+    .topbar, .nav, .no-print { display: none !important; }
+    body { background: white; }
+    .print-area { display: block !important; }
+    .card { border: 0.5px solid #ccc; break-inside: avoid; }
+    .container { padding: 0; max-width: 100%; }
+  }
+
+  @media (max-width: 600px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .topbar { padding: 0 1rem; }
+    .nav-btn { padding: 6px 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">
+    <i class="ti ti-traffic-cone" aria-hidden="true"></i>
+    Renditoodete haldus
+  </div>
+  <nav class="nav" role="navigation" aria-label="Põhinavigatsioon">
+    <button class="nav-btn active" onclick="showTab('issue',this)">Väljastamine</button>
+    <button class="nav-btn" onclick="showTab('return',this)">Tagastamine</button>
+    <button class="nav-btn" onclick="showTab('history',this)">Dokumendid</button>
+  </nav>
+</div>
+
+<!-- VÄLJASTAMINE -->
+<div id="page-issue" class="page active">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>Uus väljastamine</h1>
+        <p>Täida kliendi andmed ja vali renditooted</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary no-print" onclick="clearIssueForm()"><i class="ti ti-rotate" aria-hidden="true"></i> Tühjenda</button>
+        <button class="btn btn-primary no-print" onclick="saveDoc('issue')"><i class="ti ti-check" aria-hidden="true"></i> Kinnita väljastamine</button>
+      </div>
+    </div>
+
+    <div id="issue-alert"></div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <span class="section-title">Kliendi andmed</span>
+        <span class="doc-nr" id="doc-nr-issue">VL-2026-001</span>
+      </div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="field"><label for="client-name">Ettevõte / klient</label><input id="client-name" type="text" placeholder="AS Näidis Ehitus"></div>
+        <div class="field"><label for="client-contact">Kontaktisik</label><input id="client-contact" type="text" placeholder="Mari Mägi"></div>
+      </div>
+      <div class="grid3" style="margin-bottom:12px">
+        <div class="field"><label for="client-phone">Telefon</label><input id="client-phone" type="text" placeholder="+372 5000 0000"></div>
+        <div class="field"><label for="issue-date">Väljastamise kuupäev</label><input id="issue-date" type="date"></div>
+        <div class="field"><label for="return-date">Planeeritud tagastus</label><input id="return-date" type="date"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="work-location">Töö asukoht</label><input id="work-location" type="text" placeholder="Tallinn, Pärnu mnt 10"></div>
+        <div class="field"><label for="work-order">Töökorralduse number</label><input id="work-order" type="text" placeholder="TK-2026-123"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-title">Renditooted</span>
+      <table>
+        <colgroup><col style="width:36px"><col><col style="width:56px"><col style="width:130px"><col style="width:60px"></colgroup>
+        <thead>
+          <tr>
+            <th></th><th>Toode</th><th>Ühik</th><th>Kogus</th><th style="text-align:center">Valitud</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="selected-card" style="display:none">
+      <span class="section-title">Kokkuvõte — valitud tooted</span>
+      <table>
+        <colgroup><col><col style="width:70px"><col style="width:50px"></colgroup>
+        <thead><tr><th>Toode</th><th style="text-align:center">Kogus</th><th>Ühik</th></tr></thead>
+        <tbody id="selected-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="section-title">Lisainfo</span>
+      <div class="field"><label for="issue-notes">Märkused</label><textarea id="issue-notes" placeholder="Eritingimused, kahjustused, erijuhised..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAGASTAMINE -->
+<div id="page-return" class="page">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Tagastamine</h1><p>Registreeri toodete tagastus</p></div>
+    </div>
+    <div id="return-alert"></div>
+    <div class="alert alert-info"><i class="ti ti-info-circle" aria-hidden="true" style="margin-right:6px"></i>Vali avatud väljastamisdokument, et registreerida tagastus.</div>
+    <div class="card">
+      <span class="section-title">Seosta väljastamisdokumendiga</span>
+      <div class="grid2">
+        <div class="field"><label for="return-ref">Dokumendi number</label>
+          <select id="return-ref" onchange="loadReturn()"><option value="">— vali dokument —</option></select>
+        </div>
+        <div class="field"><label for="actual-return-date">Tagastamise kuupäev</label><input id="actual-return-date" type="date"></div>
+      </div>
+    </div>
+    <div id="return-items-card" class="card" style="display:none">
+      <span class="section-title" id="return-client-label">Tagastatavad tooted</span>
+      <table>
+        <colgroup><col><col style="width:80px"><col style="width:90px"><col style="width:130px"></colgroup>
+        <thead><tr><th>Toode</th><th style="text-align:center">Väljastatud</th><th style="text-align:center">Tagastatud</th><th>Seisukord</th></tr></thead>
+        <tbody id="return-body"></tbody>
+      </table>
+    </div>
+    <div id="return-notes-card" class="card" style="display:none">
+      <span class="section-title">Tagastuse märkused</span>
+      <div class="field"><textarea id="return-notes" placeholder="Kahjustused, puuduolevad osad, märkused..."></textarea></div>
+    </div>
+    <div id="return-btn-row" class="btn-row" style="display:none">
+      <button class="btn btn-primary" onclick="saveDoc('return')"><i class="ti ti-check" aria-hidden="true"></i> Kinnita tagastus</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOKUMENDID -->
+<div id="page-history" class="page">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Dokumendid</h1><p>Kõik väljastused ja tagastused</p></div>
+      <button class="btn btn-secondary no-print" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i> Ekspordi CSV</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+const CATALOG = [
+  {id:'LM', name:'Liiklusmärk', unit:'tk'},
+  {id:'PO', name:'Post', unit:'tk'},
+  {id:'AR', name:'Alusraskus', unit:'tk'},
+  {id:'TK', name:'Tähiskoonus', unit:'tk'},
+  {id:'PA', name:'Piirdeaed', unit:'tk'},
+  {id:'PP', name:'Pinnasekaitseplaat', unit:'tk'},
+  {id:'MU', name:'Muu', unit:'tk', custom:true},
+];
+
+let selected = {};
+let customName = '';
+let documents = JSON.parse(localStorage.getItem('rendi_docs') || '[]');
+let docCounter = parseInt(localStorage.getItem('rendi_counter') || '1');
+
+function save() {
+  localStorage.setItem('rendi_docs', JSON.stringify(documents));
+  localStorage.setItem('rendi_counter', String(docCounter));
+}
+
+function pad(n){ return String(n).padStart(3,'0'); }
+function nextDocNr(){ return 'VL-' + new Date().getFullYear() + '-' + pad(docCounter); }
+
+function showTab(t, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('page-' + t).classList.add('active');
+  if (t === 'history') renderHistory();
+  if (t === 'return') populateReturnRef();
+}
+
+function renderCatalog() {
+  const tb = document.getElementById('catalog-body');
+  tb.innerHTML = CATALOG.map(item => {
+    const checked = selected[item.id] ? 'checked' : '';
+    const qty = selected[item.id] || 0;
+    const nameCell = item.custom
+      ? `<input class="muu-input" id="muu-name" type="text" placeholder="Kirjelda toodet..." value="${escHtml(customName)}" oninput="customName=this.value;renderSelected()" ${!checked ? 'disabled' : ''}>`
+      : escHtml(item.name);
+    return `<tr>
+      <td><input type="checkbox" id="chk-${item.id}" onchange="toggleItem('${item.id}')" ${checked} style="width:15px;height:15px;accent-color:var(--text);cursor:pointer"></td>
+      <td style="font-size:14px">${nameCell}</td>
+      <td style="color:var(--text2)">${item.unit}</td>
+      <td>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${item.id}',-1)" aria-label="vähem">−</button>
+          <span class="qty-val" id="qty-${item.id}">${qty}</span>
+          <button class="qty-btn" onclick="changeQty('${item.id}',1)" aria-label="rohkem">+</button>
+        </div>
+      </td>
+      <td style="text-align:center">${qty > 0 ? `<strong style="color:var(--blue-text)">${qty}</strong>` : '<span style="color:var(--text2)">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleItem(id) {
+  const chk = document.getElementById('chk-' + id);
+  if (chk.checked) { if (!selected[id]) selected[id] = 1; }
+  else { delete selected[id]; }
+  renderCatalog();
+  renderSelected();
+}
+
+function changeQty(id, d) {
+  const cur = selected[id] || 0;
+  const nv = Math.max(0, cur + d);
+  if (nv === 0) { delete selected[id]; }
+  else { selected[id] = nv; }
+  renderCatalog();
+  renderSelected();
+}
+
+function renderSelected() {
+  const keys = Object.keys(selected);
+  const card = document.getElementById('selected-card');
+  const tb = document.getElementById('selected-body');
+  if (!keys.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  tb.innerHTML = keys.map(id => {
+    const item = CATALOG.find(i => i.id === id);
+    const dn = item.custom ? (customName || 'Muu (täpsustamata)') : item.name;
+    return `<tr><td>${escHtml(dn)}</td><td style="text-align:center;font-weight:500">${selected[id]}</td><td style="color:var(--text2)">${item.unit}</td></tr>`;
+  }).join('');
+}
+
+function getDisplayName(id) {
+  const item = CATALOG.find(i => i.id === id);
+  if (!item) return id;
+  return item.custom ? (customName || 'Muu') : item.name;
+}
+
+function saveDoc(type) {
+  if (type === 'issue') {
+    const keys = Object.keys(selected);
+    if (!keys.length) { showAlert('issue', 'danger', 'Vali vähemalt üks toode.'); return; }
+    const doc = {
+      id: nextDocNr(),
+      client: document.getElementById('client-name').value || '(klient puudub)',
+      contact: document.getElementById('client-contact').value,
+      phone: document.getElementById('client-phone').value,
+      issueDate: document.getElementById('issue-date').value || today(),
+      returnDate: document.getElementById('return-date').value,
+      location: document.getElementById('work-location').value,
+      workOrder: document.getElementById('work-order').value,
+      notes: document.getElementById('issue-notes').value,
+      items: keys.map(id => ({ id, name: getDisplayName(id), qty: selected[id] })),
+      status: 'open',
+      createdAt: new Date().toISOString()
+    };
+    documents.push(doc);
+    docCounter++;
+    save();
+    document.getElementById('doc-nr-issue').textContent = nextDocNr();
+    selected = {}; customName = '';
+    renderCatalog(); renderSelected();
+    clearIssueForm(false);
+    showAlert('issue', 'success', 'Väljastamine kinnitatud! Dokument ' + doc.id + ' salvestatud.');
+  } else {
+    const docId = document.getElementById('return-ref').value;
+    if (!docId) { showAlert('return', 'danger', 'Vali dokument.'); return; }
+    const doc = documents.find(d => d.id === docId);
+    doc.returnItems = {};
+    doc.returnConditions = {};
+    doc.returnDate2 = document.getElementById('actual-return-date').value || today();
+    doc.returnNotes = document.getElementById('return-notes').value;
+    doc.items.forEach(({ id, qty }) => {
+      const inp = document.getElementById('ret-qty-' + id);
+      const cond = document.getElementById('ret-cond-' + id);
+      doc.returnItems[id] = parseInt(inp ? inp.value : 0) || 0;
+      doc.returnConditions[id] = cond ? cond.value : 'korras';
+    });
+    const allReturned = doc.items.every(({ id, qty }) => doc.returnItems[id] >= qty);
+    doc.status = allReturned ? 'closed' : 'partial';
+    save();
+    showAlert('return', 'success', 'Tagastus kinnitatud! Dokument ' + doc.id + ' uuendatud.');
+    document.getElementById('return-ref').value = '';
+    document.getElementById('return-items-card').style.display = 'none';
+    document.getElementById('return-notes-card').style.display = 'none';
+    document.getElementById('return-btn-row').style.display = 'none';
+    populateReturnRef();
+  }
+}
+
+function clearIssueForm(resetQty = true) {
+  ['client-name','client-contact','client-phone','return-date','work-location','work-order','issue-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('issue-date').value = today();
+  if (resetQty) { selected = {}; customName = ''; renderCatalog(); renderSelected(); }
+}
+
+function showAlert(page, type, msg) {
+  const el = document.getElementById(page + '-alert');
+  el.innerHTML = `<div class="alert alert-${type === 'success' ? 'success' : 'info'}" style="${type === 'danger' ? 'background:#FCEBEB;color:#A32D2D;border-color:#F09595' : ''}"><i class="ti ti-${type === 'success' ? 'check' : 'alert-circle'}" aria-hidden="true" style="margin-right:6px"></i>${escHtml(msg)}</div>`;
+  if (type === 'success') setTimeout(() => el.innerHTML = '', 5000);
+}
+
+function populateReturnRef() {
+  const sel = document.getElementById('return-ref');
+  const open = documents.filter(d => d.status !== 'closed');
+  sel.innerHTML = '<option value="">— vali dokument —</option>' +
+    open.map(d => `<option value="${d.id}">${d.id} — ${escHtml(d.client)} (${d.issueDate})</option>`).join('');
+}
+
+function loadReturn() {
+  const docId = document.getElementById('return-ref').value;
+  const retCard = document.getElementById('return-items-card');
+  const notesCard = document.getElementById('return-notes-card');
+  const btnRow = document.getElementById('return-btn-row');
+  if (!docId) { retCard.style.display='none'; notesCard.style.display='none'; btnRow.style.display='none'; return; }
+  const doc = documents.find(d => d.id === docId);
+  document.getElementById('return-client-label').textContent = 'Tagastatavad tooted — ' + doc.client + ' (' + doc.id + ')';
+  const tb = document.getElementById('return-body');
+  tb.innerHTML = doc.items.map(({ id, name, qty }) => `<tr>
+    <td>${escHtml(name)}</td>
+    <td style="text-align:center;font-weight:500">${qty}</td>
+    <td style="text-align:center"><input id="ret-qty-${id}" type="number" min="0" max="${qty}" value="${qty}" style="width:64px;font-size:14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);padding:5px 8px;text-align:center;font-family:inherit"></td>
+    <td><select id="ret-cond-${id}" style="font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);padding:5px 8px;width:100%;font-family:inherit">
+      <option value="korras">Korras</option>
+      <option value="kahjustused">Kahjustused</option>
+      <option value="puudub">Puudub</option>
+    </select></td>
+  </tr>`).join('');
+  retCard.style.display = 'block';
+  notesCard.style.display = 'block';
+  btnRow.style.display = 'flex';
+  document.getElementById('actual-return-date').value = today();
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!documents.length) {
+    el.innerHTML = '<div class="no-items"><i class="ti ti-file-off" aria-hidden="true"></i>Dokumente pole veel loodud</div>';
+    return;
+  }
+  el.innerHTML = documents.slice().reverse().map(doc => {
+    const sc = doc.status === 'closed' ? 'closed' : doc.status === 'partial' ? 'partial' : 'open';
+    const sl = doc.status === 'closed' ? 'Tagastatud' : doc.status === 'partial' ? 'Osaliselt tagastatud' : 'Väljastatud';
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="doc-nr">${doc.id}</span>
+          <span class="badge badge-${sc}"><span class="dot dot-${sc}"></span>${sl}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:var(--text2)">${doc.issueDate}</span>
+          <button class="btn btn-danger" style="padding:4px 10px;font-size:12px" onclick="deleteDoc('${doc.id}')"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:3px">${escHtml(doc.client)}</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">${escHtml(doc.location || '—')} ${doc.workOrder ? '· ' + escHtml(doc.workOrder) : ''}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${doc.items.map(({ name, qty }) => `<span class="chip">${escHtml(name)} × ${qty}</span>`).join('')}
+      </div>
+      ${doc.returnDate2 ? `<div style="font-size:12px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)"><i class="ti ti-arrow-back" aria-hidden="true" style="margin-right:4px"></i>Tagastatud: ${doc.returnDate2}${doc.returnNotes ? ' · ' + escHtml(doc.returnNotes) : ''}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function deleteDoc(id) {
+  if (!confirm('Kustuta dokument ' + id + '? Seda ei saa tagasi võtta.')) return;
+  documents = documents.filter(d => d.id !== id);
+  save();
+  renderHistory();
+}
+
+function exportCSV() {
+  const rows = [['Dokument','Klient','Kontakt','Telefon','Asukoht','Töökorraldus','Väljastatud','Tagastus (plan)','Tagastatud','Staatus','Tooted']];
+  documents.forEach(doc => {
+    const items = doc.items.map(i => i.name + ' x' + i.qty).join('; ');
+    const status = doc.status === 'closed' ? 'Tagastatud' : doc.status === 'partial' ? 'Osaliselt' : 'Väljastatud';
+    rows.push([doc.id, doc.client, doc.contact||'', doc.phone||'', doc.location||'', doc.workOrder||'', doc.issueDate, doc.returnDate||'', doc.returnDate2||'', status, items]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'renditoodete_aruanne_' + today() + '.csv';
+  a.click();
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init
+renderCatalog();
+document.getElementById('issue-date').value = today();
+document.getElementById('doc-nr-issue').textContent = nextDocNr();
+</script>
+</body>
+</html>
